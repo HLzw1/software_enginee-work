@@ -46,6 +46,7 @@
       <el-table-column prop="isbn" label="图书编号" sortable />
       <el-table-column prop="bookname" label="图书名称" />
       <el-table-column prop="readerId" label="读者编号" sortable/>
+      <el-table-column prop="nickName" label="读者姓名" />
       <el-table-column prop="lendTime" label="借阅时间" sortable/>
       <el-table-column prop="returnTime" label="归还时间" sortable/>
       <el-table-column prop="status" label="状态" >
@@ -89,6 +90,9 @@
                 value-format="YYYY-MM-DD HH:mm:ss"
             >
             </el-date-picker>
+          </el-form-item>
+          <el-form-item label="借阅者姓名">
+            <el-input style="width: 80%" v-model="form.nickName"></el-input>
           </el-form-item>
           <el-form-item label="归还时间" >
 

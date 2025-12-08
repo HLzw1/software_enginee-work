@@ -52,6 +52,13 @@
       <el-table-column prop="phone" label="电话号码" />
       <el-table-column prop="sex" label="性别" />
       <el-table-column prop="address" label="地址" />
+      <el-table-column prop="overdueCount" label="逾期次数" />
+      <el-table-column prop="blacklisted" label="黑名单">
+        <template v-slot="scope">
+          <el-tag v-if="scope.row.blacklisted == 1" type="danger">是</el-tag>
+          <el-tag v-else type="success">否</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column fixed="right" label="操作" >
         <template v-slot="scope">
           <el-button  size="mini" @click ="handleEdit(scope.row)">编辑</el-button>
@@ -95,6 +102,15 @@
           </el-form-item>
           <el-form-item label="地址">
             <el-input type="textarea" style="width: 80%" v-model="form.address"></el-input>
+          </el-form-item>
+          <el-form-item label="逾期次数">
+            <el-input style="width: 80%" v-model="form.overdueCount" disabled></el-input>
+          </el-form-item>
+          <el-form-item label="黑名单">
+            <el-radio-group v-model.number="form.blacklisted">
+              <el-radio :label="0">否</el-radio>
+              <el-radio :label="1">是</el-radio>
+            </el-radio-group>
           </el-form-item>
         </el-form>
         <template #footer>

@@ -1,0 +1,87 @@
+[
+  {
+    "title": "项目汇报：图书借阅管理系统",
+    "bullets": ["课程：软件工程", "小组：第X组", "汇报时间：第15-16周课堂"],
+    "presenter": "汇报人：张三"
+  },
+  {
+    "title": "团队与分工",
+    "bullets": ["组长：张三（项目协调、后端）", "前端：李四（Vue）", "后端：王五（Spring Boot）", "测试：赵六（E2E测试）", "文档/运维：周七"],
+    "presenter": "汇报人：李四"
+  },
+  {
+    "title": "项目概述与目标",
+    "bullets": ["基于 Spring Boot + Vue 的图书管理与借阅系统", "支持借阅/归还、库存管理、逾期检测、用户管理", "教学目标：实践软件工程全流程"],
+    "presenter": "汇报人：王五"
+  },
+  {
+    "title": "需求分析（结合文档1/5）",
+    "bullets": ["功能需求：图书检索、借阅/还书、库存编辑、用户注册/登录", "非功能需求：可部署、易维护、适度性能", "关键用例/用户故事（从文档1提取）"],
+    "presenter": "汇报人：张三"
+  },
+  {
+    "title": "系统架构与设计（结合文档2/5）",
+    "bullets": ["前后端分离：Vue 前端 + Spring Boot 后端", "数据库：关系型（示意 ER 图）", "模块划分：Auth / Book / LendRecord / OverdueScanner"],
+    "presenter": "汇报人：李四"
+  },
+  {
+    "title": "关键设计决策",
+    "bullets": ["为什么选择 Spring Boot + Vue", "为什么使用定时器进行逾期检测", "RESTful API 设计与错误处理策略"],
+    "presenter": "汇报人：王五"
+  },
+  {
+    "title": "实现细节 — 前端（结合文档3/5）",
+    "bullets": ["技术栈：Vue 3 + Element Plus", "主要页面：Book.vue / Login.vue / Dashboard.vue", "构建与部署：npm build -> 静态资源复制到 SpringBoot static"],
+    "presenter": "汇报人：李四"
+  },
+  {
+    "title": "实现细节 — 后端（结合文档4/5）",
+    "bullets": ["技术栈：Spring Boot, MyBatis-Plus", "关键控制器：BookController / LendRecordController", "事务与并发：库存更新的并发考虑"],
+    "presenter": "汇报人：王五"
+  },
+  {
+    "title": "实现细节 — 数据库与迁移（结合文档5/5）",
+    "bullets": ["主要表：book / user / lend_record / book_with_user", "重要迁移脚本示例（migrations_add_stock_and_blacklist.sql）", "索引与性能考虑"],
+    "presenter": "汇报人：赵六"
+  },
+  {
+    "title": "开发过程与工具链",
+    "bullets": ["版本控制：Git（分支策略、PR 流程）", "构建：Maven（后端）、npm（前端）", "CI/CD 思路（手动/脚本化打包）"],
+    "presenter": "汇报人：周七"
+  },
+  {
+    "title": "AI 辅助与开源实践",
+    "bullets": ["如何使用开源代码加速开发（参考开源项目）", "在编码中使用 AI 辅助（代码生成、重构建议、搜索）", "我们在本项目中的具体应用示例"],
+    "presenter": "汇报人：张三"
+  },
+  {
+    "title": "测试策略与结果",
+    "bullets": ["单元测试、集成测试与 E2E 测试流程", "E2E 脚本：`run\\e2e_borrow_return_test.ps1`（演示借/还/逾期流程）", "测试结果摘要与已知问题（例如借阅失败返回 -1）"],
+    "presenter": "汇报人：赵六"
+  },
+  {
+    "title": "部署与运维",
+    "bullets": ["本地部署步骤（构建前端、复制静态、mvn package、java -jar）", "运行时依赖（Java 1.8）", "日志与故障排查示例"],
+    "presenter": "汇报人：周七"
+  },
+  {
+    "title": "项目管理与团队协作实践",
+    "bullets": ["任务分配与甘特/里程碑示例", "每日/每周站会与问题记录", "代码审查与合并策略"],
+    "presenter": "汇报人：张三"
+  },
+  {
+    "title": "问题与改进（Lessons Learned）",
+    "bullets": ["遇到的问题：打包时 JAR 占用、E2E 借阅失败原因待查", "改进方向：增强日志、完善并发测试、自动化部署"],
+    "presenter": "汇报人：李四"
+  },
+  {
+    "title": "未来工作与扩展",
+    "bullets": ["添加通知服务（逾期提醒）", "权限细化与审计日志", "部署到云并做持续交付"],
+    "presenter": "汇报人：王五"
+  },
+  {
+    "title": "答疑（Q&A）",
+    "bullets": ["感谢聆听，欢迎提问"],
+    "presenter": "汇报人：全体"
+  }
+]

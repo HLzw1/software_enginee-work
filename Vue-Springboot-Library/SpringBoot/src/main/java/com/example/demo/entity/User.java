@@ -12,7 +12,7 @@ import java.util.Map;
 @TableName("user")
 @Data
 public class User {
-    @TableId (type = IdType.AUTO)
+    @TableId(type = IdType.AUTO)
     private Integer id;
     private String username;
     private String nickName;
@@ -20,8 +20,12 @@ public class User {
     private String sex;
     private String address;
     private String phone;
-    @TableField(exist = false)  //表中没有token不会报错仍能编译运行
+    @TableField(exist = false) // 表中没有token不会报错仍能编译运行
     private String token;
     private Integer role;
+    // 逾期次数
+    private Integer overdueCount;
+    // 黑名单标志: 0 未拉黑, 1 已拉黑
+    private Integer blacklisted;
 
 }

@@ -63,10 +63,12 @@
       <el-table-column prop="author" label="作者" />
       <el-table-column prop="publisher" label="出版社" />
       <el-table-column prop="createTime" label="出版时间" sortable/>
+      <el-table-column prop="stock" label="库存" />
       <el-table-column prop="status" label="状态">
         <template v-slot="scope">
-          <el-tag v-if="scope.row.status == 0" type="warning">已借阅</el-tag>
-          <el-tag v-else type="success">未借阅</el-tag>
+          <el-tag v-if="(this.isbnArray.indexOf(scope.row.isbn)) !== -1" type="warning">您已借阅</el-tag>
+          <el-tag v-else-if="scope.row.stock != null && scope.row.stock <= 0" type="danger">无库存</el-tag>
+          <el-tag v-else type="success">可借阅</el-tag>
         </template>
       </el-table-column>
       <el-table-column fixed="right" label="操作" >
@@ -77,10 +79,11 @@
               <el-button type="danger" size="mini" >删除</el-button>
             </template>
           </el-popconfirm>
-          <el-button  size="mini" @click ="handlelend(scope.row.id,scope.row.isbn,scope.row.name,scope.row.borrownum)" v-if="user.role == 2" :disabled="scope.row.status == 0">借阅</el-button>
+          
+          <el-button  size="mini" @click ="handlelend(scope.row.id,scope.row.isbn,scope.row.name,scope.row.borrownum)" v-if="user.role == 2" :disabled="(this.isbnArray.indexOf(scope.row.isbn)) !== -1 || (scope.row.stock != null && scope.row.stock <= 0)">借阅</el-button>
           <el-popconfirm title="确认还书?" @confirm="handlereturn(scope.row.id,scope.row.isbn,scope.row.borrownum)" v-if="user.role == 2" :disabled="scope.row.status == 1">
             <template #reference>
-              <el-button type="danger" size="mini" :disabled="(this.isbnArray.indexOf(scope.row.isbn)) == -1 ||scope.row.status == 1" >还书</el-button>
+              <el-button type="danger" size="mini" :disabled="(this.isbnArray.indexOf(scope.row.isbn)) == -1 || scope.row.status == 1" >还书</el-button>
             </template>
           </el-popconfirm>
         </template>
@@ -144,6 +147,9 @@
               <el-date-picker value-format="YYYY-MM-DD" type="date" style="width: 80%" clearable v-model="form.createTime" ></el-date-picker>
             </div>
           </el-form-item>
+          <el-form-item label="库存">
+            <el-input style="width: 80%" v-model.number="form.stock" type="number"></el-input>
+          </el-form-item>
         </el-form>
         <template #footer>
       <span class="dialog-footer">
@@ -175,6 +181,9 @@
             <div>
               <el-date-picker value-format="YYYY-MM-DD" type="date" style="width: 80%" clearable v-model="form.createTime" ></el-date-picker>
             </div>
+          </el-form-item>
+          <el-form-item label="库存">
+            <el-input style="width: 80%" v-model.number="form.stock" type="number"></el-input>
           </el-form-item>
         </el-form>
         <template #footer>
@@ -297,45 +306,18 @@ export default {
       //     break;
       //   }
       // }
-      this.form.status = "1"
-      this.form.id = id
-      request.put("/book",this.form).then(res =>{
-        console.log(res)
-        if(res.code == 0){
-          ElMessage({
-            message: '还书成功',
-            type: 'success',
-          })
-        }
-        else {
+      const payload = { isbn: isbn };
+      request.post('/book/return', payload).then(res => {
+        if (res.code == 0) {
+          ElMessage({ message: '还书成功', type: 'success' })
+          this.load()
+        } else {
           ElMessage.error(res.msg)
         }
-      //
-        this.form3.isbn = isbn
-        this.form3.readerId = this.user.id
-        let endDate = moment(new Date()).format("yyyy-MM-DD HH:mm:ss")
-        this.form3.returnTime = endDate
-        this.form3.status = "1"
-        console.log(bn)
-        this.form3.borrownum = bn
-        request.put("/LendRecord1/",this.form3).then(res =>{
-          console.log(res)
-          let form3 ={};
-          form3.isbn = isbn;
-          form3.bookName = name;
-          form3.nickName = this.user.username;
-          form3.id = this.user.id;
-          form3.lendtime = endDate;
-          form3.deadtime = endDate;
-          form3.prolong  = 1;
-          request.post("/bookwithuser/deleteRecord",form3).then(res =>{
-            console.log(res)
-            this.load()
-          })
-
-        })
-      //
+      }).catch(() => {
+        ElMessage.error('还书请求失败')
       })
+      //
       // this.form3.isbn = isbn
       // this.form3.readerId = this.user.id
       // let endDate = moment(new Date()).format("yyyy-MM-DD HH:mm:ss")
@@ -360,6 +342,11 @@ export default {
       // })
     },
     handlelend(id,isbn,name,bn){
+      // 如果用户在黑名单中，阻止借书
+      if(this.user && this.user.blacklisted == 1){
+        ElMessage.warning('您已被拉入黑名单，无法借阅图书')
+        return;
+      }
       if(this.number ==5){
         ElMessage.warning("您不能再借阅更多的书籍了")
         return;
@@ -368,51 +355,27 @@ export default {
         ElMessage.warning("在您归还逾期书籍前不能再借阅书籍")
         return;
       }
-      this.form.status = "0"
-      this.form.id = id
-      this.form.borrownum = bn+1
-      console.log(bn)
-      request.put("/book",this.form).then(res =>{
-        console.log(res)
+      // 调用后端统一借书接口，后端会检查库存和黑名单
+      let payload = {};
+      payload.isbn = isbn;
+      payload.bookname = name;
+      payload.readerId = this.user.id;
+      payload.borrownum = bn + 1;
+      request.post('/book/borrow', payload).then(res =>{
         if(res.code == 0){
-          ElMessage({
-            message: '借阅成功',
-            type: 'success',
-          })
+          ElMessage({ message: '借阅成功', type: 'success' })
+          this.load()
+        } else {
+          console.error('借阅失败', res)
+          ElMessage.error(res.msg || '借阅失败')
         }
-        else {
-          ElMessage.error(res.msg)
+      }).catch(err =>{
+        console.error('借阅请求出错', err)
+        if (err && err.response && err.response.data && err.response.data.msg) {
+          ElMessage.error(err.response.data.msg)
+        } else {
+          ElMessage.error('借阅请求失败: ' + (err.message || '未知错误'))
         }
-      })
-
-      this.form2.status = "0"
-      this.form2.isbn = isbn
-      this.form2.bookname = name
-      this.form2.readerId = this.user.id
-      this.form2.borrownum = bn+1
-      console.log(this.form2.borrownum)
-      console.log(this.user)
-      let startDate = moment(new Date()).format("yyyy-MM-DD HH:mm:ss");
-      this.form2.lendTime = startDate
-      console.log(this.user)
-      request.post("/LendRecord",this.form2).then(res =>{
-        console.log(res)
-        this.load();
-
-      })
-      let form3 ={};
-      form3.isbn = isbn;
-      form3.bookName = name;
-      form3.nickName = this.user.username;
-      form3.id = this.user.id;
-      form3.lendtime = startDate;
-      let nowDate = new Date(startDate);
-      nowDate.setDate(nowDate.getDate()+30);
-      form3.deadtime = moment(nowDate).format("yyyy-MM-DD HH:mm:ss");
-      form3.prolong  = 1;
-      request.post("/bookwithuser/insertNew",form3).then(res =>{
-        console.log(res)
-        this.load()
       })
     },
     add(){
@@ -443,6 +406,9 @@ export default {
       else {
         this.form.borrownum = 0
         this.form.status = 1
+        if(this.form.stock == null){
+          this.form.stock = 0
+        }
         request.post("/book",this.form).then(res =>{
           console.log(res)
           if(res.code == 0){
@@ -476,6 +442,7 @@ export default {
     toLook(){
       this.dialogVisible3 =true;
     },
+    
   },
   data() {
     return {

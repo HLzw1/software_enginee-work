@@ -7,7 +7,7 @@
    <div style="width: 100px">
      <el-dropdown>
       <span class="el-dropdown-link">
-        {{user.nickName}} <el-icon class="el-icon--right">
+        {{ user.nickName || user.username }} <el-icon class="el-icon--right">
           <arrow-down />
           </el-icon>
       </span>

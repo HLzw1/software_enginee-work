@@ -15,6 +15,16 @@ request.interceptors.request.use(config => {
     // config.headers['token'] = user.token;  // 设置请求头
     //取出sessionStorage里面缓存的用户信息
     let userJson = sessionStorage.getItem("user")
+    if (userJson) {
+        try {
+            const user = JSON.parse(userJson)
+            if (user && user.token) {
+                config.headers['token'] = user.token
+            }
+        } catch (e) {
+            // ignore parse error
+        }
+    }
     // 登录请求不需要验证token
     if (!userJson && !config.url.includes('/login') && !config.url.includes('/register')) {
         router.push("/login")

@@ -13,6 +13,15 @@
             <span v-if="form.role==1" style="margin:5px">管理员</span>
             <span v-if="form.role==2" style="margin:5px">读者</span>
         </el-form-item>
+        <el-form-item label="逾期次数">
+          <el-input style="width: 80%" v-model="form.overdueCount" disabled></el-input>
+        </el-form-item>
+        <el-form-item label="黑名单">
+          <div>
+            <el-tag v-if="form.blacklisted == 1" type="danger">是</el-tag>
+            <el-tag v-else type="success">否</el-tag>
+          </div>
+        </el-form-item>
         <el-form-item label="电话号码">
           <el-input style="width: 80%" v-model="form.phone"></el-input>
         </el-form-item>

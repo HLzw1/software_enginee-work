@@ -60,6 +60,11 @@
               <el-button type="danger" size="mini" :disabled="scope.row.prolong == 0" >续借</el-button>
             </template>
           </el-popconfirm>
+          <el-popconfirm title="确认还书?" @confirm="handleReturn(scope.row)" v-if="user.role == 2">
+            <template #reference>
+              <el-button type="primary" size="mini">还书</el-button>
+            </template>
+          </el-popconfirm>
         </template>
       </el-table-column>
     </el-table>
@@ -91,6 +96,14 @@
           <el-form-item label="续借次数">
             <el-input style="width: 80%" v-model="form.prolong"></el-input>
           </el-form-item>
+          <el-form-item label="最迟归还日期">
+            <el-date-picker
+                v-model="form.deadtime"
+                type="datetime"
+                placeholder="选择日期时间"
+                style="width: 80%"
+              />
+          </el-form-item>
         </el-form>
         <template #footer>
       <span class="dialog-footer">
@@ -113,6 +126,13 @@ export default {
   created(){
     let userStr = sessionStorage.getItem("user") ||"{}"
     this.user = JSON.parse(userStr)
+    // allow admins (1) and normal readers (2) to view the page
+    if (this.user.role !== 1 && this.user.role !== 2) {
+      // other roles cannot view
+      if (this.$message) this.$message.warning('无权限查看借阅信息');
+      if (this.$router) this.$router.push('/book');
+      return;
+    }
     this.load()
   },
   name: 'bookwithuser',
@@ -207,10 +227,31 @@ export default {
         this.dialogVisible2 = false
       })
     },
+    handleReturn(row){
+      const payload = { isbn: row.isbn };
+      request.post('/book/return', payload).then(res =>{
+        if(res.code == 0){
+          ElMessage({ message: '还书成功', type: 'success' })
+          this.load()
+        } else {
+          ElMessage.error(res.msg)
+        }
+      }).catch(() => {
+        ElMessage.error('还书请求失败')
+      })
+    },
     save(){
       //ES6语法
       //地址,但是？IP与端口？+请求参数
       // this.form?这是自动保存在form中的，虽然显示时没有使用，但是这个对象中是有它的
+        // ensure deadtime is formatted as string that backend can parse
+        if (this.form.deadtime) {
+          try {
+            this.form.deadtime = moment(this.form.deadtime).format('YYYY-MM-DD HH:mm:ss')
+          } catch (e) {
+            // keep original
+          }
+        }
         request.post("/bookwithuser",this.form).then(res =>{
           console.log(res)
           if(res.code == 0){
@@ -229,6 +270,19 @@ export default {
 
     handleEdit(row){
       this.form = JSON.parse(JSON.stringify(row))
+      // ensure deadtime is a Date object so the datepicker can show it
+      if (this.form.deadtime && typeof this.form.deadtime === 'string') {
+        try {
+          const dt = moment(this.form.deadtime, 'YYYY-MM-DD HH:mm:ss')
+          if (dt.isValid()) {
+            this.form.deadtime = dt.toDate()
+          }
+        } catch (e) {
+          // fallback: try native Date
+          const d = new Date(this.form.deadtime)
+          if (!isNaN(d.getTime())) this.form.deadtime = d
+        }
+      }
       this.dialogVisible2 = true
     },
     handleSizeChange(pageSize){
